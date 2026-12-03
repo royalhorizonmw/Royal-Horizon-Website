@@ -47,6 +47,7 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
     "https://app.royalhorizonmw.com/login";
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
+  const [quoteDraft, setQuoteDraft] = useState<QuotePreview | null>(null);
   const [quotePreview, setQuotePreview] = useState<QuotePreview | null>(null);
 
   const toggleTheme = () => {
@@ -72,6 +73,7 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
   const closeQuoteModal = () => {
     setIsQuoteModalOpen(false);
     setQuotePreview(null);
+    setQuoteDraft(null);
   };
 
   const downloadQuoteAndOpenWhatsApp = () => {
@@ -208,12 +210,12 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
   ];
 
   const institutionTypes = [
-    ["HC", "Hospitals & Clinics"],
-    ["GI", "Government Institutions"],
-    ["NP", "NGOs & Programmes"],
-    ["RO", "Research Organisations"],
-    ["BB", "Banks & Businesses"],
-    ["IO", "International Organisations"],
+    "Hospitals & Clinics",
+    "Government Institutions",
+    "NGOs & Programmes",
+    "Research Organisations",
+    "Banks & Businesses",
+    "International Organisations",
   ];
 
   const defaultInsights = [
@@ -251,58 +253,34 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
     href: `/blog/${post.slug}`,
   })) : defaultInsights;
 
-  const showcaseColumns = [
-    [
-      { image: "/hero-team-office.png", label: "Client support", alt: "Royal Horizon team member supporting an institutional client" },
-      { image: "/insight-medical-supply.png", label: "Healthcare supply", alt: "Medical supplies prepared for institutional delivery" },
-      { image: "/hero-team-medical.png", label: "Medical expertise", alt: "Royal Horizon medical supply specialist" },
-    ],
-    [
-      { image: "/insight-ict-deployment.png", label: "ICT environments", alt: "Technology equipment deployed for an organisation" },
-      { image: "/hero-team-solar.png", label: "Field delivery", alt: "Royal Horizon solar field engineer" },
-      { image: "/insight-solar-project.png", label: "Energy projects", alt: "Solar installation at an institutional environment" },
-    ],
+  const featuredServices = [
+    { icon: Stethoscope, title: "Healthcare supply", target: "healthcare", image: "/insight-medical-supply.png" },
+    { icon: Laptop, title: "ICT solutions", target: "ict", image: "/insight-ict-deployment.png" },
+    { icon: Sun, title: "Solar & energy", target: "energy", image: "/insight-solar-project.png" },
   ];
 
   return (
     <main className="rh-site min-h-screen bg-white font-sans text-stone-800 selection:bg-orange-500 selection:text-white dark:bg-slate-900 dark:text-slate-100">
-      {/* Top Bar Contacts */}
-      <div className="hidden border-b border-slate-100 bg-white lg:block dark:border-slate-800 dark:bg-slate-900">
-        <div className="mx-auto flex max-w-7xl items-center justify-end gap-8 px-8 py-2.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-          <a
-            href="tel:+265880273292"
-            className="flex items-center gap-2 transition hover:text-orange-600"
-          >
-            <Phone className="h-3.5 w-3.5 text-orange-600" /> +265 880 273 292
-          </a>
-          <a
-            href="mailto:royalhorizonmw@gmail.com"
-            className="flex items-center gap-2 transition hover:text-orange-600"
-          >
-            <Mail className="h-3.5 w-3.5 text-orange-600" /> royalhorizonmw@gmail.com
-          </a>
-        </div>
-      </div>
-
+      <a className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3 focus:text-stone-900" href="#home">Skip to content</a>
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-stone-200/70 bg-white/88 text-stone-700 shadow-[0_10px_35px_rgba(71,54,43,0.05)] backdrop-blur-xl dark:border-slate-700/70 dark:bg-slate-900/80 dark:text-slate-200 dark:shadow-[0_10px_35px_rgba(0,0,0,0.3)]">
+      <header className="rh-header sticky top-0 z-40 border-b border-stone-200/70 bg-white/88 text-stone-700 shadow-[0_10px_35px_rgba(71,54,43,0.05)] backdrop-blur-xl dark:border-slate-700/70 dark:bg-slate-900/80 dark:text-slate-200 dark:shadow-[0_10px_35px_rgba(0,0,0,0.3)]">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5 lg:px-8">
           <a href="#home" className="group block" aria-label="Royal Horizon Limited home">
-            <span className="block h-7 w-7 overflow-hidden transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
+            <span className="block h-9 overflow-hidden transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
               <Image
                 src="/rh-logo-orange-cropped.png"
                 alt=""
                 width={2440}
                 height={991}
                 priority
-                sizes="56px"
-                className="h-7 w-auto max-w-none"
+                sizes="90px"
+                className="h-9 w-auto"
               />
             </span>
           </a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-7 md:flex">
+          <nav aria-label="Main navigation" className="hidden items-center gap-6 lg:flex">
             <a
               href="#home"
               className="text-sm font-medium text-slate-600 transition hover:text-orange-500 dark:text-slate-300 dark:hover:text-orange-400"
@@ -362,7 +340,7 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
           </nav>
 
           {/* Mobile theme toggle + menu button */}
-          <div className="flex items-center gap-1 md:hidden">
+          <div className="flex items-center gap-1 lg:hidden">
             <button
               onClick={toggleTheme}
               aria-label="Toggle dark mode"
@@ -374,7 +352,9 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="rounded-xl p-2 text-slate-700 transition hover:bg-slate-100 active:scale-90 active:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800 dark:active:bg-slate-700"
-              aria-label="Toggle Menu"
+              aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls={isMobileMenuOpen ? "mobile-navigation" : undefined}
             >
               {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
@@ -383,7 +363,7 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
 
         {/* Mobile Navigation Dropdown */}
         {isMobileMenuOpen && (
-          <nav className="border-b border-slate-100 bg-white px-6 py-6 md:hidden shadow-xl dark:border-slate-800 dark:bg-slate-900">
+          <nav id="mobile-navigation" aria-label="Mobile navigation" className="rh-reveal border-b border-slate-100 bg-white px-6 py-6 lg:hidden shadow-xl dark:border-slate-800 dark:bg-slate-900">
             <div className="flex flex-col gap-4">
               <a
                 href="#home"
@@ -449,77 +429,28 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
       </header>
 
 
-      {/* Hero Section */}
-      <section id="home" className="rh-hero relative overflow-hidden px-3 pb-3 pt-0 sm:px-5 sm:pb-5">
-        <div className="rh-orb rh-orb-one" aria-hidden="true" />
-        <div className="rh-orb rh-orb-two" aria-hidden="true" />
-        <div className="rh-hero-panel relative mx-auto max-w-[1500px] overflow-hidden rounded-b-[1.75rem] border border-stone-200/80 bg-white/90 py-12 sm:rounded-b-[2.5rem] sm:py-16 lg:py-28 dark:border-slate-700/70 dark:bg-slate-900/80">
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-10 lg:grid-cols-12">
-            
-            {/* Left Content */}
-            <div className="rh-reveal relative z-20 lg:col-span-6">
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50/70 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-stone-500 backdrop-blur dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-slate-300">
-                Malawi&apos;s Premier Integrated Partner
-              </div>
-
-              <h1 className="text-[clamp(2.65rem,12vw,5.25rem)] font-extrabold leading-[1.02] tracking-[-0.045em] text-slate-800 lg:leading-[0.98] dark:text-white">
-                Excellence in{" "}
-                <span className="text-orange-500">
-                  Supply
-                </span>{" "}
-                & Advanced{" "}
-                <span className="text-slate-500 dark:text-slate-400">Solutions</span>
-              </h1>
-
-              <p className="mt-7 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-                Powering hospitals, NGOs, government institutions, and corporate
-                leaders across Malawi with uncompromising quality, cutting-edge ICT,
-                solar power, and trusted procurement heritage.
-              </p>
-
-              <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-                <a
-                  href="#solutions"
-                  className="rounded-full bg-[#74787e] px-8 py-4 text-center text-sm font-bold text-white shadow-lg transition hover:bg-[#64686e] active:scale-[0.97] active:bg-[#5a5e63]"
-                >
-                  Explore Divisions
-                </a>
-
-                <button
-                  onClick={() => setIsQuoteModalOpen(true)}
-                  className="rounded-full border border-slate-200 bg-white/80 px-8 py-4 text-center text-sm font-bold text-slate-600 shadow-sm backdrop-blur transition hover:border-slate-300 hover:bg-white active:scale-[0.97] active:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:active:bg-slate-700"
-                >
-                  Submit Tender / RFQ
-                </button>
-
-                <a
-                  href={portalUrl}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-orange-200 bg-orange-50/80 px-8 py-4 text-center text-sm font-bold text-orange-600 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:bg-orange-100 active:translate-y-0 active:scale-[0.97] active:bg-orange-200/70 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-300 dark:hover:bg-orange-500/20 dark:active:bg-orange-500/25"
-                >
-                  <LogIn className="h-4 w-4" /> Portal Login
-                </a>
-              </div>
-            </div>
-
-            {/* PayChangu-inspired layered Royal Horizon character stage */}
-            <div className="rh-reveal rh-delay relative lg:col-span-6 lg:-mr-10">
-              <div className="rh-float-card absolute left-1 top-10 z-30 rounded-2xl border border-white/30 bg-stone-700/95 p-3 text-white shadow-2xl backdrop-blur sm:-left-4 sm:top-16 sm:p-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-orange-200">Royal Horizon</p>
-                <p className="mt-1 text-lg font-black">Ready to help</p>
-              </div>
-              <div className="rh-character-stage relative h-[25rem] min-[430px]:h-[30rem] sm:h-[38rem]">
-                <div className="rh-character relative z-10 h-full w-full">
-                  <Image src="/brand/royal-horizon-character.png" alt="Smiling Royal Horizon character wearing the branded orange shirt and pointing forward" fill priority sizes="(max-width: 1024px) 92vw, 620px" className="object-contain object-bottom drop-shadow-[0_28px_35px_rgba(71,54,43,0.22)]" />
-                </div>
-                <div className="rh-service-chip absolute right-2 top-10 z-20 rounded-full border border-white/70 bg-white/90 px-4 py-2 text-xs font-bold text-stone-700 shadow-lg backdrop-blur dark:border-slate-700/60 dark:bg-slate-800/90 dark:text-slate-100">Medical supply</div>
-                <div className="rh-service-chip rh-service-chip-delay absolute bottom-28 left-0 z-20 rounded-full border border-white/70 bg-white/90 px-4 py-2 text-xs font-bold text-stone-700 shadow-lg backdrop-blur dark:border-slate-700/60 dark:bg-slate-800/90 dark:text-slate-100">ICT solutions</div>
-                <div className="rh-service-chip rh-service-chip-late absolute bottom-12 right-4 z-20 rounded-full border border-orange-200 bg-orange-50/95 px-4 py-2 text-xs font-bold text-orange-700 shadow-lg backdrop-blur dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-300">Solar & energy</div>
-              </div>
-            </div>
-
+      <section id="home" className="rh-home-hero" tabIndex={-1}>
+        <div className="rh-reveal mx-auto max-w-5xl px-5 text-center">
+          <h1>Supply that moves<br className="hidden sm:block" /> Malawi forward.</h1>
+          <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed sm:text-xl">
+            Healthcare supplies, technology and energy solutions for organisations across Malawi.
+          </p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <button className="rh-home-action" onClick={() => setIsQuoteModalOpen(true)}>
+              <FileText aria-hidden="true" size={18} /> Request a quote
+            </button>
+            <a className="rh-home-action rh-home-action-secondary" href="#solutions">
+              Explore services <ArrowUpRight aria-hidden="true" size={18} />
+            </a>
           </div>
         </div>
+        <div className="rh-reveal rh-delay mx-auto mt-10 grid max-w-7xl grid-cols-1 gap-3 px-5 sm:mt-14 sm:grid-cols-3 sm:px-8">
+          {featuredServices.map(({ icon: Icon, title, target, image }) => (
+            <a key={title} href={`#${target}`} className="rh-home-feature">
+              <Image src={image} alt="" fill sizes="(max-width: 639px) 94vw, (max-width: 1280px) 33vw, 405px" className="object-cover" />
+              <span><Icon aria-hidden="true" size={20} /> {title}<ArrowUpRight className="ml-auto" aria-hidden="true" size={18} /></span>
+            </a>
+          ))}
         </div>
       </section>
 
@@ -533,18 +464,14 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
             Supporting institutions across Malawi.
           </h2>
         </div>
-        <div className="rh-logo-marquee mt-9 space-y-3" aria-label="Institution types Royal Horizon serves">
-          {[0, 1].map((row) => (
-            <div key={row} className={`rh-logo-track ${row === 1 ? "rh-logo-track-slow" : ""}`}>
-              {[...institutionTypes, ...institutionTypes].map(([initials, name], index) => (
-                <div key={`${row}-${name}-${index}`} className="rh-institution-logo" aria-hidden={index >= institutionTypes.length}>
-                  <span className="rh-institution-mark"><Building2 className="h-4 w-4" />{initials}</span>
-                  <span>{name}</span>
-                </div>
-              ))}
-            </div>
+        <ul className="mx-auto mt-8 flex max-w-5xl flex-wrap justify-center gap-x-6 gap-y-4 px-5 text-sm font-semibold text-stone-700 dark:text-slate-200">
+          {institutionTypes.map((name) => (
+            <li key={name} className="flex items-center gap-2">
+              <Building2 aria-hidden="true" className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+              {name}
+            </li>
           ))}
-        </div>
+        </ul>
 
         <div className="mx-auto mt-12 max-w-5xl px-6 lg:px-8">
           <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">Trusted by</p>
@@ -571,7 +498,7 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
       </section>
 
       {/* Digital product showcase */}
-      <section className="rh-scroll rh-textured-section py-16 sm:py-24" aria-labelledby="business-os-title">
+      <section className="rh-scroll rh-home-portal py-16 sm:py-24" aria-labelledby="business-os-title">
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 sm:gap-14 sm:px-6 lg:grid-cols-[0.78fr_1.22fr] lg:px-8">
           <div className="max-w-xl">
             <span className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600">Royal Horizon Business OS</span>
@@ -583,35 +510,8 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
             <a href={portalUrl} className="mt-8 inline-flex items-center gap-2 rounded-full bg-orange-500 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:-translate-y-0.5 hover:bg-orange-600 active:translate-y-0 active:scale-[0.97] active:bg-orange-700">Open Business OS <ArrowUpRight className="h-4 w-4" /></a>
           </div>
 
-          <div className="rh-device-scene relative aspect-[3/2] w-full" aria-label="Business OS shown on a realistic laptop and mobile phone">
-            <Image src="/brand/business-os-devices-transparent.png" alt="The real Royal Horizon Business OS Command Center displayed on a premium laptop and smartphone" fill sizes="(max-width: 640px) 94vw, (max-width: 1024px) 88vw, 720px" className="object-contain" />
-          </div>
-        </div>
-      </section>
-
-      {/* Moving people story */}
-      <section className="rh-scroll overflow-hidden bg-white py-16 sm:py-24 dark:bg-slate-900" aria-labelledby="people-title">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:px-8">
-          <div className="order-2 lg:order-1">
-            <div className="rh-people-stage grid h-[25rem] grid-cols-2 gap-2 overflow-hidden rounded-[1.75rem] border border-stone-200 bg-stone-100 p-2 shadow-xl sm:h-[32rem] sm:gap-3 sm:rounded-[2.25rem] sm:p-3 dark:border-slate-700 dark:bg-slate-800">
-              {showcaseColumns.map((column, columnIndex) => (
-                <div key={columnIndex} className={`rh-people-column ${columnIndex === 0 ? "rh-people-column-up" : "rh-people-column-down"} flex flex-col gap-3`}>
-                  {column.map((item, index) => (
-                    <div key={`${item.image}-${index}`} className="rh-people-card group relative min-h-[21rem] overflow-hidden rounded-[1.6rem]">
-                      <Image src={item.image} alt={item.alt} fill sizes="(max-width: 1024px) 50vw, 300px" className="object-cover transition duration-700 group-hover:scale-[1.04]" />
-                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-stone-950/75 via-stone-950/20 to-transparent px-4 pb-4 pt-16">
-                        <span className="inline-flex rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur">{item.label}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="order-1 lg:order-2">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600">People behind the solutions</span>
-            <h2 id="people-title" className="mt-3 text-3xl font-extrabold text-stone-900 sm:text-5xl dark:text-white">Local expertise. Practical delivery.</h2>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-stone-600 dark:text-slate-300">A moving view of our people, products and the institutional environments we support—from office planning and healthcare supply to ICT and solar deployment across Malawi.</p>
+          <div className="relative aspect-[3/2] w-full" aria-label="Business OS shown on a realistic laptop and mobile phone">
+            <Image src="/brand/business-os-devices-transparent.png" alt="Royal Horizon Business OS dashboard on a laptop and phone" fill sizes="(max-width: 640px) 94vw, (max-width: 1024px) 88vw, 720px" className="object-contain" />
           </div>
         </div>
       </section>
@@ -679,10 +579,7 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
                   key={division.number}
                   className="rh-service-card group rounded-[2rem] border border-slate-200/80 bg-[#f7f7f3] p-8 dark:border-slate-700/80 dark:bg-slate-800/60"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-orange-600 dark:text-orange-400">
-                      {division.number}
-                    </span>
+                  <div className="flex items-center">
                     <div className="rounded-2xl bg-orange-50 p-3.5 text-orange-600 transition group-hover:bg-gradient-to-br group-hover:from-orange-500 group-hover:to-orange-600 group-hover:text-white group-hover:shadow-md group-hover:shadow-orange-500/20 dark:bg-orange-500/10 dark:text-orange-400">
                       <IconComponent className="h-6 w-6" />
                     </div>
@@ -701,8 +598,9 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
                       const LineIcon = line.icon;
                       return (
                         <div
+                          id={line.title.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}
                           key={line.title}
-                          className="flex items-start gap-3 rounded-xl bg-white/70 p-3.5 dark:bg-slate-900/40"
+                          className="flex scroll-mt-24 items-start gap-3 rounded-xl bg-white/70 p-3.5 dark:bg-slate-900/40"
                         >
                           <div className="rounded-lg bg-orange-50 p-2 text-orange-600 dark:bg-orange-500/10 dark:text-orange-400">
                             <LineIcon className="h-4 w-4" />
@@ -744,13 +642,12 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
               {[
-                ["01", "Standard supply", "Quoted by item, quantity, specification, and delivery point."],
-                ["02", "Projects & tenders", "Structured pricing for multi-line requirements and phased delivery."],
-                ["03", "Support agreements", "Custom service rates based on scope, response time, and coverage."],
-              ].map(([number, title, text]) => (
-                <article key={number} className="rounded-[1.75rem] border border-white/80 bg-white p-6 shadow-sm dark:border-slate-700/80 dark:bg-slate-900/60">
-                  <span className="text-xs font-black text-orange-500">{number}</span>
-                  <h3 className="mt-8 text-lg font-bold text-slate-900 dark:text-white">{title}</h3>
+                ["Standard supply", "Quoted by item, quantity, specification, and delivery point."],
+                ["Projects & tenders", "Structured pricing for multi-line requirements and phased delivery."],
+                ["Support agreements", "Custom service rates based on scope, response time, and coverage."],
+              ].map(([title, text]) => (
+                <article key={title} className="rounded-[1.75rem] border border-white/80 bg-white p-6 shadow-sm dark:border-slate-700/80 dark:bg-slate-900/60">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">{title}</h3>
                   <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{text}</p>
                 </article>
               ))}
@@ -845,7 +742,7 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
                   <MessageSquare className="h-3.5 w-3.5" /> Direct WhatsApp Support
                 </span>
-                <h3 className="mt-4 text-2xl font-bold text-slate-900 dark:text-white">
+                <h3 id="quote-title" className="mt-4 text-2xl font-bold text-slate-900 dark:text-white">
                   Prefer instant messaging?
                 </h3>
                 <p className="mt-3 text-sm text-slate-600 leading-relaxed dark:text-slate-300">
@@ -926,10 +823,15 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
 
       {/* Request a Quote Modal */}
       {isQuoteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+        <dialog
+          ref={(dialog) => { if (dialog && !dialog.open) dialog.showModal(); }}
+          onClose={closeQuoteModal}
+          aria-labelledby="quote-title"
+          className="rh-quote-dialog"
+        >
           <div className="relative w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl sm:p-8 dark:bg-slate-800 dark:ring-1 dark:ring-slate-700/60">
             <button
-              onClick={closeQuoteModal}
+              onClick={(event) => event.currentTarget.closest("dialog")?.close()}
               className="absolute right-6 top-6 text-slate-400 transition hover:text-slate-600 active:scale-90 dark:text-slate-500 dark:hover:text-slate-300"
               aria-label="Close quotation request"
             >
@@ -951,12 +853,12 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
                   ].map(([label, value]) => (
                     <div key={label} className="py-3">
                       <dt className="text-[10px] font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">{label}</dt>
-                      <dd className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-200">{value}</dd>
+                      <dd className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700 dark:text-slate-200">{value}</dd>
                     </div>
                   ))}
                 </dl>
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                  <button onClick={() => setQuotePreview(null)} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 transition active:scale-[0.97] active:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:active:bg-slate-700">Edit details</button>
+                  <button onClick={() => { setQuoteDraft(quotePreview); setQuotePreview(null); }} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 transition active:scale-[0.97] active:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:active:bg-slate-700">Edit details</button>
                   <button onClick={downloadQuoteAndOpenWhatsApp} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.97] active:bg-emerald-800">
                     <Download className="h-4 w-4" /> Download PDF & Open WhatsApp
                   </button>
@@ -964,11 +866,11 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
               </div>
             ) : (
               <>
-                <h3 className="text-2xl font-bold text-slate-950 dark:text-white">
+                <h3 id="quote-title" className="text-2xl font-bold text-slate-950 dark:text-white">
                   Request a Quotation
                 </h3>
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                  Fill in your details and requirements to receive an official quote.
+                  Prepare your request, then send it to our team on WhatsApp.
                 </p>
 
                 <form onSubmit={handleFormSubmit} className="mt-6 space-y-4">
@@ -977,12 +879,12 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
                     <input id="company-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                    <label htmlFor="quote-name" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                       Full Name / Organization
                     </label>
                     <input
                       type="text"
-                      name="name"
+                      id="quote-name" name="name" defaultValue={quoteDraft?.name}
                       required
                       minLength={2}
                       maxLength={120}
@@ -994,12 +896,12 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                      <label htmlFor="quote-email" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                         Email Address
                       </label>
                       <input
                         type="email"
-                        name="email"
+                        id="quote-email" name="email" defaultValue={quoteDraft?.email}
                         required
                         maxLength={160}
                         autoComplete="email"
@@ -1008,12 +910,12 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                      <label htmlFor="quote-phone" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                         Phone Number
                       </label>
                       <input
                         type="tel"
-                        name="phone"
+                        id="quote-phone" name="phone" defaultValue={quoteDraft?.phone}
                         required
                         minLength={7}
                         maxLength={30}
@@ -1025,10 +927,10 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                    <label htmlFor="quote-division" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                       Primary Service Line
                     </label>
-                    <select name="division" required className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-900 outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 dark:border-slate-700 dark:bg-slate-900/40 dark:text-white dark:placeholder:text-slate-500">
+                    <select id="quote-division" name="division" defaultValue={quoteDraft?.division} required className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-900 outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 dark:border-slate-700 dark:bg-slate-900/40 dark:text-white dark:placeholder:text-slate-500">
                       <optgroup label="Royal Horizon Supply">
                         <option>Healthcare</option>
                         <option>Industrial & General Supply</option>
@@ -1043,12 +945,12 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                    <label htmlFor="quote-requirements" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                       Specifications & Quantities
                     </label>
                     <textarea
                       rows={4}
-                      name="requirements"
+                      id="quote-requirements" name="requirements" defaultValue={quoteDraft?.requirements}
                       required
                       minLength={10}
                       maxLength={4000}
@@ -1067,7 +969,7 @@ export default function Home({ posts = [], campaign = null, updates = [] }: { po
               </>
             )}
           </div>
-        </div>
+        </dialog>
       )}
     </main>
   );

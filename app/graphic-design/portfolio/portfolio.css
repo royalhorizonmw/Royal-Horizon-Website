@@ -1,0 +1,19 @@
+.portfolio{--ink:#364451;--accent:#b83e19;--surface:#fff;--rule:#dcd9d5;color:var(--ink);background:linear-gradient(#fffefaf8,#fff8f1f7),url('/brand/african-pattern-brown.jpeg') center/460px auto;min-height:100vh}
+.portfolio header,.portfolio>section{width:min(90%,1120px);margin:auto}
+.portfolio header,.portfolio footer,.portfolio .work a>span{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.portfolio header,.portfolio footer{padding:18px 0;border-bottom:1px solid var(--rule);font-size:clamp(13px,1.4vw,16px);font-weight:650}
+.portfolio header img{background:white;border-radius:8px;padding:4px;max-width:30vw}
+.portfolio header a:last-child,.portfolio footer a:last-child{text-align:right;color:var(--accent)}
+.portfolio a{display:flex;align-items:center;min-height:44px}
+.portfolio a:hover{color:var(--accent)}
+.portfolio .label{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.16em;font-weight:750;margin-top:clamp(40px,6vw,84px)}
+.portfolio h1{font-size:clamp(42px,6.5vw,90px);letter-spacing:-.065em;line-height:1.1;margin:10px 0 18px;font-weight:650}
+.portfolio h1+p{font-size:clamp(16px,1.6vw,21px);max-width:55ch;line-height:1.6}
+.portfolio h2{font-size:clamp(21px,2.1vw,32px);margin:42px 0 18px;font-weight:600}
+.portfolio .work{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2vw,28px)}
+.portfolio .work a{display:grid;background:var(--surface);border:1px solid var(--rule);border-radius:20px;overflow:hidden}
+.portfolio .work img{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:white}
+.portfolio .work a>span{padding:16px 20px;font-weight:650;border-top:1px solid var(--rule)}
+.portfolio footer{margin-top:46px;border-top:1px solid var(--rule);border-bottom:none}
+@media(max-width:650px){.portfolio .work{grid-template-columns:1fr}}
+@media(prefers-color-scheme:dark){.portfolio{--ink:#f6f3ee;--surface:#2d3a4b;--accent:#ffab83;--rule:#465366;background-image:linear-gradient(#202b39fa,#273444f8),url('/brand/african-pattern-brown.jpeg')}}

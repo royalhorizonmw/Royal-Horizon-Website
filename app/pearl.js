@@ -42,38 +42,11 @@ ${slides}<div class="tools">
 <dialog aria-label="Full photograph"><img alt=""><button aria-label="Close">×</button></dialog>
 <dialog id="info" aria-labelledby="title"><button aria-label="Close service details">×</button><small>Royal Horizon</small><h2 id="title"></h2><p></p>
 <figure id="samples">
-<svg viewBox="0 0 540 252" role="img" aria-label="Sample Mawa corporate identity on a social media post, letterhead and business card" xmlns="http://www.w3.org/2000/svg">
-<defs>
-<linearGradient id="paper" x2="1" y2="1"><stop stop-color="#fff5e6"/><stop offset="1" stop-color="#e1dbd0"/></linearGradient>
-<linearGradient id="dawn" x2=".3" y2="1"><stop stop-color="#ff6433"/><stop offset="1" stop-color="#ffa551"/></linearGradient>
-<g id="mark" fill="currentColor"><path d="M0 15 9 0l5 9 5-9 9 15h-6l-3-5-5 8-5-8-3 5Z"/><text x="33" y="15" font-weight="700" font-size="19" letter-spacing="-1">mawa</text></g>
-<filter id="shadow" x="-30%" y="-30%" width="170%" height="170%"><feDropShadow dx="1" dy="5" stdDeviation="5" flood-color="#554230" flood-opacity=".19"/></filter>
-</defs>
-<rect width="540" height="252" fill="url(#paper)"/>
-<g filter="url(#shadow)" transform="translate(25 14)">
-<rect width="208" height="224" rx="12" fill="white"/>
-<use href="#mark" transform="translate(12 9) scale(.72)" color="#16483f"/>
-<path d="M0 30H208V198H0Z" fill="url(#dawn)"/>
-<circle cx="147" cy="118" r="37" fill="#ffeaa5"/>
-<path d="M0 151Q48 109 108 141T208 116V198H0Z" fill="#f4bd79"/>
-<path d="M0 140Q48 132 100 162T208 141V198H0Z" fill="#367b61"/>
-<path d="M0 183Q62 159 117 174T208 158V198H0Z" fill="#10483f"/>
-<text fill="white" font-size="28" letter-spacing="-1.3" font-weight="700" x="14" y="64">A brighter<tspan x="14" dy="27">morning.</tspan></text>
-<path d="M18 216l-6-6a3.5 3.5 0 0 1 6-4 3.5 3.5 0 0 1 6 4Z M189 204h9v12l-4.5-3-4.5 3Z" fill="none" stroke="#16483f" stroke-width="1.5"/>
-</g>
-<g transform="translate(300 11) rotate(7)" filter="url(#shadow)">
-<rect width="175" height="218" fill="white"/>
-<use href="#mark" transform="translate(14 15) scale(.85)" color="#16483f"/>
-<path d="M15 44H159" stroke="#ff723b" stroke-width="2"/>
-<path d="M15 64H68M15 83H153M15 91H142M15 99H156M15 107H118M15 129H150M15 137H134M15 145H120" fill="none" stroke="#ccd6d0" stroke-width="3"/>
-</g>
-<g transform="translate(337 149) rotate(-8)" filter="url(#shadow)">
-<rect width="171" height="92" fill="#11483e" rx="3"/>
-<circle cx="141" cy="27" r="15" fill="#ff793e"/>
-<use href="#mark" transform="translate(15 28)" color="white"/>
-<path d="M0 77Q48 56 94 73T171 56V92H0Z" fill="#398064"/>
-<path d="M0 88Q38 66 94 83T171 72V92H0Z" fill="#ff793e"/>
-</g></svg><figcaption>Sample identity · Social post, letterhead and business card</figcaption></figure><ul></ul><a class="cta" href="#quote">Request a quote ↗</a></dialog>
+<a href="/graphic-design/portfolio" aria-label="View graphic design portfolio">
+<span class="samples-pair"><img loading="lazy" src="/portfolio/care-bag.jpg" alt="Green Care Optical carrier bags"><img loading="lazy" src="/portfolio/care-case.jpg" alt="Matching green glasses cases"></span>
+<span class="samples-link">View graphic design portfolio ↗</span></a>
+<figcaption>Care Optical · Packaging concepts</figcaption>
+</figure><ul></ul><a class="cta" href="#quote">Request a quote ↗</a></dialog>
 `
 export function mountPearl(root,requestQuote){
  const controller=new AbortController()
@@ -114,7 +87,7 @@ data.forEach(([title,file,line,accent,body,list,alt],i)=>{
    info.classList.toggle('creative',file==='printing-pearl')
    const offerings=file==='printing-pearl'?['Graphic design — flyers, posters and digital artwork','Corporate branding — logos, brand guidelines and stationery','Social media management — content calendars, captions, scheduling and reporting','Commercial printing — business cards, brochures, signs and banners']:list.split(' · ')
    q('#info ul').innerHTML=offerings.map(x=>'<li>'+x+'</li>').join('')
-   q('#info a').dataset.quote=String(i)
+   q('#info .cta').dataset.quote=String(i)
    info.showModal();info.scrollTop=0
  }
  track.append(b);cards.push(b)
@@ -158,6 +131,9 @@ function route(){
 }
 window.addEventListener('hashchange',route,{signal})
 route()
+if(location.hash==='#services' && new URLSearchParams(location.search).get('service')==='design'){
+ cards[data.findIndex(item=>item[1]==='printing-pearl')].click()
+}
 const timer=setInterval(()=>{
  const now=performance.now(),dt=Math.min(150,now-last);last=now
  if(paused||document.querySelector('.rh-quote-dialog[open]')||document.hidden||modal.open||info.open||menu.open||touch||hero.querySelector('.actions:focus-visible,.actions a:focus-visible')||(matchMedia('(hover:hover)').matches&&hero.querySelector('.actions:hover')))return

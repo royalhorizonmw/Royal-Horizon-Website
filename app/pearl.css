@@ -238,3 +238,38 @@ dialog{max-height:90vh;max-height:92dvh;overflow:auto;overscroll-behavior:contai
 @media(prefers-reduced-motion:reduce){.scene .copy{transform:none}}
 
 }
+
+/* A faint print on the reading surfaces leaves the photographs untouched. */
+.pearl #samples a{display:block;width:100%;text-decoration:none}
+.pearl .samples-pair{display:grid;grid-template-columns:1fr 1fr;align-items:center;background:white}
+.pearl .samples-pair img{width:100%;max-height:none}
+.pearl .samples-link{display:block;padding:14px 14px 2px;font-weight:600;color:var(--accent);text-align:center;background:#fff7ee}
+.pearl :is(.intro,#contact,#services),.portfolio{
+ background-image:linear-gradient(var(--paper,#fffefaF8),var(--paper-end,#fff8f1F7)),url('/brand/african-pattern-brown.jpeg');
+ background-size:auto,460px auto;
+}
+.pearl #contact{--paper:#fff6edf8;--paper-end:#fff2e6f6}
+.pearl .scene::after{content:"";pointer-events:none;position:absolute;inset:0;z-index:1;background:url('/brand/african-pattern-brown.jpeg') center/460px auto;opacity:.035;mask-image:linear-gradient(var(--edge),black,transparent 46%)}
+.pearl .tools{z-index:4}
+@media(prefers-color-scheme:dark){
+ body:has(.pearl),.pearl{background:#202b39;color:#f8f4ee}
+ .pearl,.portfolio{color-scheme:dark;--accent:#ff986d;--paper:#202b39fa;--paper-end:#273444f8}
+ .pearl #contact{--paper:#273444fa;--paper-end:#222e3cf9}
+ .pearl #hero{background:#202b39}
+ .pearl .scene::before{background:linear-gradient(var(--edge),#202b39 5%,#253141 27%,rgb(37 49 65 / .91) 34%,transparent 51%)}
+ .pearl .scene::after{opacity:.06;filter:grayscale(1) brightness(1.8)}
+ .pearl :is(small,#count),.pearl #info a:not(.cta){color:#ffab83}
+ .pearl :is(.home,#services,#contact) p,.pearl address,.pearl footer,.pearl .track.directory .sub{color:#d5dee8}
+ .pearl :is(summary,details div,#info,.tools,dialog button),.pearl #samples :is(.samples-link,figcaption){background:#303e50;color:#f8f4ee}
+ .pearl :is(details a:hover,.tools button:hover){background:#405169}
+ .pearl .cta{background:#ff986d;color:#222b36}
+ .pearl .glyph .base{stroke:#d4deea}
+ .pearl .glyph .ink{stroke:#ff986d}
+ .pearl :is(footer,address,.track.directory .card){border-color:#465366}
+ .pearl dialog::backdrop{background:#14202dcc}
+ .pearl .marks img{padding:7px;border-radius:9px;background:#fcfbf8}
+ .pearl header img{background:#fffaf6;border-radius:8px;padding:4px}
+ @media(max-width:740px) and (min-height:501px),(max-width:619px){
+  .pearl .scene::before{background:linear-gradient(var(--edge),#202b39 4%,#263344 36%,transparent 64%)}
+ }
+}

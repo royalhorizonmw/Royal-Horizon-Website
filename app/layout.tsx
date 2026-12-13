@@ -83,11 +83,17 @@ export const viewport: Viewport = {
   initialScale: 1,
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+    { media: "(prefers-color-scheme: dark)", color: "#202b39" },
   ],
 };
 
-const themeInitScript = `(function(){try{var s=localStorage.getItem("theme");var d=s==="dark"||(s!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
+const themeInitScript = `(function(){
+  var media = window.matchMedia("(prefers-color-scheme: dark)");
+  function sync(){ document.documentElement.classList.toggle("dark",media.matches); }
+  sync();
+  if(media.addEventListener)media.addEventListener("change",sync);
+  else media.addListener(sync);
+})();`;
 
 const organizationSchema = {
   "@context": "https://schema.org",

@@ -267,8 +267,16 @@ dialog{max-height:90vh;max-height:92dvh;overflow:auto;overscroll-behavior:contai
  .pearl .glyph .ink{stroke:#ff986d}
  .pearl :is(footer,address,.track.directory .card){border-color:#465366}
  .pearl dialog::backdrop{background:#14202dcc}
- .pearl .marks img{padding:7px;border-radius:9px;background:#fcfbf8}
- .pearl header img{background:#fffaf6;border-radius:8px;padding:4px}
+ .pearl header img,.pearl .marks img{background:transparent}
+ .pearl header img{filter:brightness(1.15)}
+ .pearl .marks img{mix-blend-mode:screen}
+ /* These three source images contain opaque white canvases. Map white to
+    black for screen blending and return the artwork to its original hue. */
+ .pearl .marks img:is([src$="/sffrfm.png"],[src$="/fobs-scientific.png"],[src$="/lilongwe-adventist-hospital.png"]){
+  filter:invert(1) hue-rotate(180deg) contrast(1.16)
+ }
+ .pearl .marks img[src$="/agcom.png"]{filter:contrast(.55) brightness(1.85)}
+ .pearl .marks img[src$="/bioclinical-partners.png"]{filter:contrast(.77) brightness(1.65)}
  @media(max-width:740px) and (min-height:501px),(max-width:619px){
   .pearl .scene::before{background:linear-gradient(var(--edge),#202b39 4%,#263344 36%,transparent 64%)}
  }

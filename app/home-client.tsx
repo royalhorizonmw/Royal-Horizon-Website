@@ -18,7 +18,33 @@ const Pearl=React.memo(function Pearl({open}:{open:(division:string)=>void}){
  useEffect(()=>mountPearl(root.current!,open),[open])
  return <div className="pearl" ref={root} dangerouslySetInnerHTML={{__html:markup}} />
 })
-export default function Home(){
+function DirectRequest({request}:{request:QuotePreview}) {
+  const [state,update] = useState<"idle"|"sending"|"received"|"failed">("idle");
+  const [consent,allow] = useState(false);
+  async function send() {
+    if (!consent || state === "sending" || state === "received") return;
+    update("sending");
+    const result = await fetch("/api/quote-request",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({...request,consent:true}),signal:AbortSignal.timeout(12000)
+    }).catch(()=>null);
+    update(result?.status===204 ? "received" : "failed");
+  }
+  return <section className="mt-4 rounded-xl border border-slate-300 p-4 text-sm">
+    {state==="received" ? <p role="status">Request received by our sales team. You can still download your PDF below.</p> : <>
+      <label className="flex items-start gap-2">
+        <input type="checkbox" className="mt-1" checked={consent} disabled={state==="sending"} onChange={e=>allow(e.target.checked)} />
+        I agree to Royal Horizon storing these details to respond to this quotation request.
+      </label>
+      <button type="button" className="mt-3 rounded-xl bg-orange-700 px-4 py-3 font-bold text-white disabled:opacity-50"
+        onClick={send} disabled={!consent||state==="sending"}>
+        {state==="sending" ? "Sending…" : "Send directly to sales"}
+      </button>
+      {state==="failed" && <p role="alert">Receipt could not be confirmed. Retry or use WhatsApp below.</p>}
+    </>}
+  </section>;
+}
+export default function Home({intakeEnabled=false}:{intakeEnabled?:boolean}){
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
   const [quoteDraft, setQuoteDraft] = useState<QuotePreview | null>(null);
   const [quotePreview, setQuotePreview] = useState<QuotePreview | null>(null);
@@ -29,6 +55,7 @@ export default function Home(){
   const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget).entries());
+    if (data.website) return;
     setQuotePreview({
       name: String(data.name || ""),
       email: String(data.email || ""),
@@ -165,6 +192,7 @@ export default function Home(){
                     </div>
                   ))}
                 </dl>
+                {intakeEnabled && <DirectRequest request={quotePreview} />}
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                   <button onClick={() => { setQuoteDraft(quotePreview); setQuotePreview(null); }} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 transition active:scale-[0.97] active:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:active:bg-slate-700">Edit details</button>
                   <button onClick={downloadQuoteAndOpenWhatsApp} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.97] active:bg-emerald-800">

@@ -6,7 +6,7 @@ const courses=[
  ['Study design essentials','Beginner','Choose a design that fits the research question.','Imagine a team wants to compare past travel patterns in people with and without a particular outcome. It recruits people based on whether the outcome occurred. This is a case-control design.','The team selects 30 cases and 60 controls from the same source population. The proportion of cases is fixed by recruitment. It cannot tell you the frequency of the outcome in the population.','What determined entry into the two groups?',['Outcome status','Travel distance','A randomised assignment']],
  ['Data visualisation','Intermediate','Compare groups with different sample sizes.','Two fictional sites report completed interviews. Site A completed 40 out of 50 planned interviews. Site B completed 60 out of 100. Counts tell us about workload. Rates tell us how close each team came to its target.','Divide completed interviews by planned interviews. A reached 80% and B reached 60%. Plot both bars from zero on the same percentage scale and include each denominator in the label.','Which site reached a higher share of its target?',['Site B','Both reached the same share','Site A']]]
 const action=(id,title)=>'<button data-action="'+id+'">'+title+' <span>↗</span></button>'
-$('#courses').innerHTML=courses.map(([title,level],i)=>`<button class="course" data-action="course${i}"><canvas aria-hidden="true"></canvas><small>${level} · 2 lessons + quiz</small><b>${title}<span>↗</span></b></button>`).join('')
+$('#courses').innerHTML=courses.map(([title,level],i)=>`<button class="course" data-action="course${i}"><canvas aria-hidden="true"></canvas><small>${level} · 2 lessons + quiz</small><b>${title}<span>↗</span></b><div class="desc">${courses[i][2]}</div><div class="start">View course →</div></button>`).join('')
 $('#offers').innerHTML=topics.map((title,i)=>`<article><h3>${title}</h3><p>${intro[i]}</p><button class="link" data-action="consult${i}">Discuss a project ↗</button></article>`).join('')
 function draw(canvas,i){
  const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,2)
@@ -48,35 +48,16 @@ const redraw=()=>{draw($('#wave'),-1);document.querySelectorAll('.course canvas'
 redraw();window.addEventListener('resize',redraw)
 const dialog=$('dialog'),panel=$('#panel'),alertBox=$('[role=alert]')
 const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const preview=document.body.dataset.mode==='preview'
-if(preview) {
- const trainer=document.querySelector('[data-action=admin]')
- trainer.outerHTML='<a class="link" href="/">Royal Horizon home ↗</a>'
-}
-function demo(data){
- const key='rh.academy.samples.v1'
- const list=JSON.parse(localStorage.getItem(key)||'[]')
- if(data.op==='register' && !list.some(x=>x.topic===data.topic)){
-   list.unshift({id:Number(data.topic)+1,topic:data.topic,progress:0})
- }
- if(data.op==='learn'){
-   const r=list.find(x=>x.id===data.row)
-   if(!r||r.progress!==data.step)throw Error('Reopen My learning to refresh your progress.')
-   if(data.step===2 && data.answer!==[1,0,2][r.topic])throw Error('Try again. Review the worked example above.')
-   r.progress=Math.min(3,r.progress+1)
- }
- localStorage.setItem(key,JSON.stringify(list))
- return list
-}
 let mine=[],admin=''
 async function api(data){
- if(preview)return demo(data)
+
  const res=await fetch('/academy/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
  const result=await res.json()
- if(!res.ok)throw Error(result.error)
+ if(!res.ok)throw Error(result.error||'Please try again.')
  return result
 }
 function show(title,html,label='Royal Horizon Academy'){
+ dialog.className=''
  panel.innerHTML='<div class="label">'+label+'</div><h2 id="title">'+title+'</h2>'+html
  alertBox.textContent=''
  if(!dialog.open)dialog.showModal()
@@ -84,31 +65,32 @@ function show(title,html,label='Royal Horizon Academy'){
 }
 dialog.onclose=()=>{admin='';panel.innerHTML=''}
 $('.close').onclick=()=>dialog.close()
+function feature(i){
+ const c=courses[i]
+ return `<section class="feature"><canvas aria-hidden="true"></canvas><div><small>${c[1]} · Self-paced</small><h3>${c[0]}</h3><p>${c[2]}</p></div></section>`
+}
+function art(i){
+ dialog.className='wide'
+ draw($('.feature canvas'),i)
+}
 function form(i,course){
- if(preview){
-   if(!course){
-     const subject=encodeURIComponent('Research enquiry — '+topics[i])
-     show('Discuss a project','<p>Contact Hope Chidule at Royal Horizon to discuss '+topics[i].toLowerCase()+'. Include your question and timeline. Please omit patient information.</p><a class="link" href="mailto:royalhorizonmw@gmail.com?subject='+subject+'">royalhorizonmw@gmail.com ↗</a>','Royal Horizon Consulting')
-     return
-   }
-   show(courses[i][0],'<p>'+courses[i][2]+'</p><small>Self-paced preview. Progress stays in this browser. No registration required.</small><form><button>Start or resume course</button></form>','Royal Horizon Academy')
-   $('form').onsubmit=submit(async()=>{
-     mine=await api({op:'register',topic:String(i)})
-     lesson(mine.find(r=>r.topic===String(i)))
-   })
-   return
- }
  const topic=course?courses[i][0]:'Discuss a project'
- show(topic,`<form>${course?'<p>'+courses[i][2]+'</p><small>'+courses[i][1]+' · Two short lessons and a quiz</small>':'<label>Service<select name="topic">'+topics.map((t,j)=>'<option '+(i===j?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'}
- <label>Full name<input name="name" required maxlength="90" pattern=".*\\S.*" autocomplete="name"></label>
- <label>Email<input name="email" type="email" required maxlength="190" autocomplete="email"></label>
- ${course?'':'<label>What would you like help with?<textarea rows="4" required name="note" maxlength="1000"></textarea></label>'}
- <small>Royal Horizon preview. Use test details and leave out patient information. No email will be sent.</small>
- <button>${course?'Enrol and start':'Save enquiry'}</button></form>`,course?'Royal Horizon Academy':'Royal Horizon Consulting')
+ show(course?'Course registration':topic,`<div class="enrol">${course?feature(i):''}<form>
+ ${course?'<h3>Your details</h3>':'<label>Service<select name="topic">'+topics.map((t,j)=>'<option '+(i===j?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'}
+ <label>Full name<input name="name" required maxlength="90" autocomplete="name" placeholder="First and last name"></label>
+ <label>Email address<input name="email" type="email" required maxlength="190" autocomplete="email" placeholder="you@example.com"></label>
+ ${course?'':'<label>What would you like help with?<textarea rows="4" required name="note" maxlength="1000" placeholder="Project goals and timeline"></textarea></label>'}
+ <small>Royal Horizon stores your details for ${course?'training and progress tracking':'project follow-up'}. Leave out patient information. <a class="link" href="/privacy" target="_blank">Privacy policy ↗</a></small>
+ <button>${course?'Enrol in course →':'Submit enquiry →'}</button>
+ ${course?'<button type="button" class="link" data-action="restore">Use a learning code</button>':''}</form></div>`,course?'Royal Horizon Academy':'Royal Horizon Consulting')
+ if(course)art(i)
  $('form').onsubmit=submit(async data=>{
- mine=await api({op:'register',kind:course?'Course':'Consultation',topic:String(i),note:'',...data})
- if(course)lesson(mine[0])
- else show('Enquiry saved','<p>This project is in the local trainer inbox for review.</p>','Consulting')
+ const result=await api({op:'register',kind:course?'Course':'Consultation',topic:String(i),note:'',...data})
+ if(course){
+ mine=result.courses
+ const r=mine.find(x=>x.topic===String(i))
+ show('You’re enrolled',`<h3>${topic}</h3><p>Save your private learning code to resume on another device. Anyone with the code can access your courses.</p><label>Learning code<input readonly value="${result.code}"></label><button class="link" data-action="copy">Copy code</button><hr>${action('open'+r.id,r.progress?'Continue course':'Start first lesson')}`,'Registration complete')
+ }else show('Enquiry received','<p>Your project details are in Royal Horizon’s consultancy inbox.</p>','Consulting')
  })
 }
 function submit(handler){return async e=>{
@@ -128,15 +110,35 @@ function lesson(r){
  lesson(mine.find(x=>x.id===r.id))
  })
 }
+async function learning(){
+ mine=await api({op:'mine'})
+ const done=mine.filter(x=>x.progress===3).length
+ show('My learning',`<div class="stats"><div><strong>${mine.length}</strong>Enrolled</div><div><strong>${mine.length-done}</strong>In progress</div><div><strong>${done}</strong>Completed</div></div>
+ ${mine.length?mine.map(r=>`<article class="unit"><canvas aria-hidden="true"></canvas><div><b>${courses[r.topic][0]}</b><small>${['The question','Worked example','Knowledge check','Quiz passed'][r.progress]} · ${r.progress} of 3</small><progress value="${r.progress}" max="3"></progress></div>${action('open'+r.id,r.progress===3?'Review':'Continue')}</article>`).join(''):'<h3>Start a course</h3><p>Choose a course below or enter your private learning code to resume on this device.</p>'}
+ <div class="actions">${action('browse','Browse courses')}<button class="link" data-action="restore">Use learning code</button>${mine.length?'<button class="link" data-action="signout">Sign out</button>':''}</div>`)
+ dialog.className='wide'
+ panel.querySelectorAll('canvas').forEach((el,n)=>draw(el,Number(mine[n].topic)))
+}
 async function dashboard(change={}){
- const rows=await api({op:'admin',admin,...change})
+ const {rows,manager,staff,issued}=await api({op:'admin',admin,...change})
+ if(!admin||!dialog.open)return
  const count=rows.filter(r=>r.kind==='Course').length
- show('Trainer workspace',`<p>${count} enrolments · ${rows.filter(r=>r.progress===3).length} completed · ${rows.length-count} enquiries</p>`+
- rows.map(r=>{
+ show(manager?'Academy management':'Trainer workspace',`
+ <div class="stats"><div><strong>${count}</strong>Enrolments</div><div><strong>${rows.filter(r=>r.progress===3).length}</strong>Completed</div><div><strong>${manager?rows.length-count:rows.filter(r=>r.status==='Attended').length}</strong>${manager?'Enquiries':'Attended'}</div></div>
+ ${manager?`<details ${change.op?'open':''}><summary>Manage trainers (${staff.length})</summary>
+ <p>Trainers can view all course registrations and update attendance. Keep keys private.</p>
+ ${issued?'<label>New trainer key · Copy now, shown once<input readonly value="'+issued+'"></label><button class="link" data-action="copy">Copy code</button>':''}
+ ${staff.map(x=>'<div class="row"><b>'+escapeText(x.name)+'</b><button class="link" data-action="revoke'+x.id+'">Revoke access</button></div>').join('')}
+ <form><label>New trainer name<input name="name" maxlength="90" required></label><button>Issue trainer key</button></form></details>`:''}
+ <label>Find a record<input type="search" placeholder="Name, email or course"></label>
+ `+rows.map(r=>{
  const course=r.kind==='Course'
  const choices=course?['Registered','Attended','Absent']:['New','Contacted','Closed']
- return `<article><small>${r.created} UTC · ${r.kind}</small><strong>${course?courses[r.topic][0]:escapeText(r.topic)}</strong><div>${escapeText(r.name)} · ${escapeText(r.email)}</div><div>${course?r.progress+' / 3 steps complete':escapeText(r.note)}</div><label>${course?'Workshop attendance':'Follow-up'}<select data-row="${r.id}">${choices.map(x=>'<option '+(r.status===x?'selected':'')+'>'+x+'</option>').join('')}</select></label></article>`
- }).join('')+'<button data-action="refresh">Refresh list</button>','Royal Horizon · Private preview')
+ return `<article class="record"><div><small>${new Date(r.created).toLocaleDateString('en-GB')} · ${r.kind}</small><strong>${course?courses[r.topic][0]:escapeText(r.topic)}</strong><div>${escapeText(r.name)} · ${escapeText(r.email)}</div><div>${course?r.progress+' / 3 steps complete':escapeText(r.note)}</div></div><label>${course?'Attendance':'Follow-up'}<select data-row="${r.id}">${choices.map(x=>'<option '+(r.status===x?'selected':'')+'>'+x+'</option>').join('')}</select></label></article>`
+ }).join('')+'<button data-action="refresh">Refresh list</button>','Royal Horizon · Private')
+ dialog.className='wide'
+ if(manager)$('form').onsubmit=submit(data=>dashboard({op:'issue',name:data.name}))
+ $('input[type=search]').oninput=e=>panel.querySelectorAll('article').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(e.target.value.toLowerCase()))
  panel.querySelectorAll('select').forEach(s=>s.onchange=async()=>{try{await dashboard({row:Number(s.dataset.row),status:s.value})}catch(e){alertBox.textContent=e.message;s.value=rows.find(x=>x.id===Number(s.dataset.row)).status}})
 }
 document.addEventListener('click',async e=>{
@@ -148,14 +150,22 @@ document.addEventListener('click',async e=>{
  try{
  if(a.startsWith('consult'))form(Number(a.slice(7)),false)
  if(a.startsWith('course'))form(Number(a.slice(6)),true)
- if(a==='mine'){
- mine=await api({op:'mine'})
- show('My learning','<small>Courses saved for this browser.</small>'+ (mine.length?mine.map(r=>`<article><strong>${courses[r.topic][0]}</strong><small>${r.progress} of 3 steps completed</small>${action('open'+r.id,r.progress===3?'Review':'Continue')}</article>`).join(''):'<p>No courses started yet. Choose a course to begin.</p>')+'<button class="link" data-action="browse">Browse courses →</button>')
+ if(a==='mine')await learning()
+ if(a==='copy'){
+ const input=panel.querySelector('input[readonly]')
+ input.select()
+ try{await navigator.clipboard.writeText(input.value);e.target.textContent='Copied ✓'}catch{alertBox.textContent='Select and copy your code.'}
  }
+ if(a==='restore'){
+ show('Resume learning','<form><label>Private learning code<input type="password" required name="code" autocomplete="off"></label><small>This switches the courses shown on this device. Save your current code before switching.</small><button>Open my courses</button></form>')
+ $('form').onsubmit=submit(async data=>{await api({op:'restore',code:data.code.trim()});await learning()})
+ }
+ if(a==='signout'&&confirm('Do you have your learning code saved? You need it to sign back in.')){await api({op:'signout'});mine=[];dialog.close()}
+ if(a.startsWith('revoke')&&confirm('Revoke this trainer’s access?'))await dashboard({op:'revoke',row:Number(a.slice(6))})
  if(a==='browse'){dialog.close();location.hash='training'}
  if(a.startsWith('open'))lesson(mine.find(r=>r.id===Number(a.slice(4))))
  if(a==='admin'){
- show('Trainer access','<form><label>Local administrator key<input required type="password" name="key"></label><button>Open workspace</button></form>','Royal Horizon · Private preview')
+ show('Trainer access','<form><label>Trainer or owner key<input required type="password" name="key"></label><button>Open workspace</button></form>','Royal Horizon · Private')
  $('form').onsubmit=submit(async data=>{admin=data.key.trim();await dashboard()})
  }
  if(a==='refresh')await dashboard()

@@ -10,3 +10,42 @@ header{background:white}
 .hero .actions button{background:#c94309;border-color:#c94309}
 .hero .actions button:hover{background:#b93800}
 @media(max-width:370px){.label{letter-spacing:1px;font-size:9px}}
+.course .desc{font-size:16px;line-height:1.5;min-height:3em;color:#48616a;margin:12px 0}
+.start{color:var(--teal);font-size:15px;font-weight:bold}
+.course:hover .start{text-decoration:underline}
+.course canvas{transition:filter .2s}
+.course:hover canvas{filter:saturate(1.4)}
+dialog.wide{width:min(94%,850px)}
+dialog{box-shadow:0 25px 100px #0e313245}
+dialog h2{font-size:clamp(32px,4vw,42px)}
+dialog hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+dialog small .link{font-size:inherit;display:inline}
+dialog button:disabled{opacity:.6}
+dialog form .link{margin-left:10px}
+dialog input:focus,dialog textarea:focus,dialog select:focus{outline:2px solid var(--teal);outline-offset:2px}
+.enrol:has(.feature){display:grid;grid-template-columns:1fr 1.15fr;gap:32px;margin-top:26px}
+.feature{background:#eff6f4;border-radius:14px;overflow:hidden}
+.feature canvas{width:100%;aspect-ratio:2;display:block}
+.feature>div{padding:12px 24px}
+.feature h3,dialog h3{font-size:26px;margin:5px 0 12px}
+.enrol form button[type=button]{display:block;margin:10px 0 0}
+.stats{display:flex;justify-content:space-around;text-align:center;background:#eff7f5;color:#37575a;padding:18px 0;font-size:14px;border-radius:12px;margin:22px 0}
+.stats strong{display:block;font:32px Georgia;color:var(--teal)}
+.unit,.record:not([hidden]){display:grid;align-items:center;gap:22px;grid-template-columns:minmax(0,1fr) 165px}
+.unit{grid-template-columns:122px 1fr auto}
+.unit canvas{width:100%;aspect-ratio:1.45;border-radius:10px}
+.unit small{margin:4px 0}
+.unit progress{height:10px;display:block}
+dialog details{padding:16px 0;border-bottom:1px solid var(--line)}
+dialog summary{font-weight:bold;cursor:pointer;color:var(--teal)}
+dialog .actions{margin-top:16px}
+dialog [readonly]{font-family:monospace}
+@media(max-width:700px){
+.enrol:has(.feature),.record:not([hidden]),.unit{grid-template-columns:1fr;gap:10px}
+.feature canvas,.unit canvas{display:none}
+.feature>div{padding:5px 16px}
+.feature p{margin:8px 0 14px;font-size:14px}
+.stats{font-size:12px}
+dialog.wide{padding:28px 18px}
+dialog .actions{display:grid}
+}

@@ -49,3 +49,49 @@ dialog [readonly]{font-family:monospace}
 dialog.wide{padding:28px 18px}
 dialog .actions{display:grid}
 }
+[hidden]{display:none!important}
+#panel{outline:none}
+html{scroll-padding-top:100px}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.97)}
+.catalog,#levels,.steps,.filters,#resume{display:flex;align-items:center;gap:12px}
+.catalog,#resume{justify-content:space-between}
+.catalog{margin-top:22px;padding-bottom:14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#levels{gap:5px;flex-wrap:wrap}
+#levels button{min-height:38px;background:transparent;color:#415c64;padding:0 15px;border-radius:24px;font-size:14px}
+#levels button[aria-pressed=true]{background:var(--ink);color:white}
+#levels button:hover:not([aria-pressed=true]){background:#e6f5ef}
+#resume{background:#edf7f4;padding:24px 30px;border-radius:14px;margin-bottom:42px}
+#resume h3{margin-bottom:0}
+.steps{justify-content:space-between}
+.steps small{margin:8px 0}
+.steps .passed{color:var(--teal);font-weight:bold}
+.providers{display:grid;gap:8px}
+.or{text-align:center}
+.syllabus{padding:0 0 0 20px;font-size:14px}
+.syllabus li{padding:5px}
+.syllabus li::marker{color:var(--teal);font-weight:bold}
+.quiz label{font-weight:normal;padding:15px;border:1px solid #ccd9d7;border-radius:9px;cursor:pointer;display:flex;align-items:center}
+.quiz label:has(input:checked){background:#edf9f7;border-color:var(--teal)}
+.quiz input{margin:0 12px 0 0;accent-color:var(--teal)}
+.filters label:first-child{flex:1;min-width:0}
+.filters select{height:44px;background:white}
+#resultCount{font-size:14px;margin:0 0 10px}
+dialog .close{border-radius:50%;background:#f0f6f4;color:#234649}
+dialog .close:hover{background:#d9ece8}
+dialog form button:not(.link){width:100%}
+dialog .enrol button.link{width:100%;margin:10px auto 0}
+dialog small{line-height:1.45}
+@media(min-width:721px){.course{align-self:start}.course .desc{min-height:4.5em}.feature canvas{aspect-ratio:2.3}}
+@media(max-width:720px){
+ .catalog{margin-top:16px;gap:6px}#levels button{padding:0 9px;font-size:13px}
+ .filters{display:block}.syllabus{display:none}
+ .feature small{margin:8px 0}.feature h3{font-size:22px}
+ dialog.wide{padding:26px 18px}dialog .close{width:36px;height:36px}
+ #resume{align-items:start;flex-direction:column;padding:20px}
+ nav.show{max-height:calc(100dvh - 74px);overflow:auto}
+}
+@media(prefers-reduced-motion:no-preference){
+ dialog[open]{animation:appear .18s ease-out}
+ .course:not([hidden]),#panel>article{animation:appear .24s ease-out}
+ @keyframes appear{from{opacity:.3;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+}
